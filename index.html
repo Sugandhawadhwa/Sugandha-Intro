@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sugandha Wadhwa</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Caveat:wght@400;500&family=Josefin+Sans:wght@100;200;300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+
+:root {
+  --bg:     #ede5d5;
+  --bg2:    #e3d9c5;
+  --ink:    #1a1206;
+  --ink2:   #2e2010;
+  --ink3:   #4a3318;
+  --muted:  #6b5030;
+  --brown:  #4e3010;
+  --line:   rgba(26,18,6,0.14);
+  --line2:  rgba(26,18,6,0.07);
+  --hl-y:   rgba(148,105,22,0.32);
+  --hl-g:   rgba(55,100,55,0.3);
+  --hl-r:   rgba(128,55,45,0.28);
+}
+
+html,body { width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'EB Garamond',serif; }
+
+body::before {
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:2000;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.045'/%3E%3C/svg%3E");
+  opacity:0.55;
+}
+
+.stage { position:fixed;inset:0;display:flex;flex-direction:column; }
+
+/* TOP BAR */
+.topbar {
+  flex-shrink:0;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px 0 32px;border-bottom:1px solid var(--line);
+  position:relative;z-index:100;background:var(--bg);
+}
+.topbar::after {
+  content:'';position:absolute;bottom:-2px;left:32px;right:32px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--brown),transparent);opacity:0.35;
+  animation:drawH 1.6s ease .4s both;transform-origin:left;
+}
+@keyframes drawH { from{transform:scaleX(0);opacity:0} to{transform:scaleX(1);opacity:1} }
+
+.top-name { font-family:'EB Garamond',serif;font-size:17px;letter-spacing:0.06em;color:var(--ink);opacity:0;animation:fadeUp .7s ease .6s forwards; }
+.top-role { font-family:'Josefin Sans',sans-serif;font-size:8px;font-weight:200;letter-spacing:0.32em;text-transform:uppercase;color:var(--ink3);margin-left:14px;opacity:0;animation:fadeUp .7s ease .9s forwards; }
+.top-counter { font-family:'Josefin Sans',sans-serif;font-size:9px;font-weight:100;letter-spacing:0.2em;color:var(--muted);opacity:0;animation:fadeUp .6s ease 1.1s forwards; }
+
+.content-area { flex:1;display:flex;overflow:hidden;position:relative; }
+
+/* BOTTOM BAR */
+.bottombar {
+  flex-shrink:0;height:44px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  border-top:1px solid var(--line);position:relative;z-index:100;background:var(--bg);
+}
+.bottombar::before {
+  content:'';position:absolute;top:-2px;left:32px;right:32px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--brown),transparent);opacity:0.32;
+  animation:drawH 1.6s ease .4s both;transform-origin:left;
+}
+.dm { font-size:8px;color:var(--muted);user-select:none;letter-spacing:2px;transition:color .3s; }
+.dm.fill { color:var(--brown); }
+.sb-hint { position:absolute;right:40px;font-family:'Josefin Sans',sans-serif;font-size:8px;font-weight:100;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);opacity:0;animation:fadeUp .6s ease 2.4s forwards; }
+
+/* ══ SCREEN A ══ */
+#screen-a {
+  position:absolute;inset:0;display:flex;
+  transition:opacity .55s ease, transform .55s ease;z-index:10;
+}
+#screen-a.exit { opacity:0;transform:scale(0.97);pointer-events:none; }
+
+.brain-col {
+  width:52%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px 10px 12px 36px;position:relative;
+}
+
+/* ── HAND-DRAWN BRAIN SVG ── */
+#brain-svg {
+  width:100%;max-width:460px;height:auto;
+  cursor:default;
+}
+
+/* Base ink style */
+.ink { fill:none;stroke:#2a1a08;stroke-linecap:round;stroke-linejoin:round; }
+
+/* Region fills — default translucent parchment tint */
+.region {
+  fill:rgba(210,190,155,0.12);
+  stroke:#2a1a08;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;
+  cursor:pointer;
+  transition:fill .5s ease;
+}
+.region:hover { fill:rgba(210,190,155,0.25); }
+
+/* Active region fills */
+.region.act-clin { fill:rgba(139,74,18,0.22); stroke:#6a3208; }
+.region.act-make { fill:rgba(46,94,56,0.22);  stroke:#1e5228; }
+.region.act-anal { fill:rgba(30,63,106,0.22); stroke:#0e3060; }
+.region.act-org  { fill:rgba(106,56,8,0.22);  stroke:#603008; }
+.region.act-list { fill:rgba(110,46,40,0.22); stroke:#5a1e18; }
+.region.dim      { fill:rgba(210,190,155,0.08);stroke:#2a1a08;opacity:0.5; }
+
+/* Sulci / wrinkle lines */
+.sulci { fill:none;stroke:#2a1a08;stroke-width:0.85;stroke-linecap:round;opacity:0.6; }
+.sulci-light { fill:none;stroke:#2a1a08;stroke-width:0.55;stroke-linecap:round;opacity:0.35; }
+
+/* Hatch marks for shading */
+.hatch { fill:none;stroke:#2a1a08;stroke-width:0.4;stroke-linecap:round;opacity:0.18; }
+
+/* Outline — draws itself in */
+.brain-out {
+  fill:none;stroke:#2a1a08;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:2200;stroke-dashoffset:2200;
+  animation:drawBrain 3s ease .8s forwards;
+}
+@keyframes drawBrain { to { stroke-dashoffset:0; } }
+
+/* Region label pins */
+.pin-line { stroke:#2a1a08;stroke-width:0.7;stroke-dasharray:3 2;opacity:0.5; }
+.pin-dot { fill:#2a1a08; }
+.pin-label {
+  font-family:'Josefin Sans',sans-serif;font-size:8px;font-weight:200;
+  letter-spacing:0.18em;text-transform:uppercase;fill:#2a1a08;opacity:0.7;
+  transition:opacity .4s,font-weight .3s;
+}
+.pin-label.bright { opacity:1;font-weight:300; }
+
+/* Pulse ring on active region */
+.pulse-ring {
+  fill:none;stroke-width:1;opacity:0;
+}
+.pulse-ring.on { animation:pulse 2.6s ease-out infinite; }
+@keyframes pulse { 0%{opacity:.5;r:6} 100%{opacity:0;r:30} }
+
+/* Intro col */
+.intro-col {
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:28px 44px 28px 20px;border-left:1px solid var(--line2);
+  position:relative;overflow:hidden;
+}
+.intro-col::before {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(26,18,6,0.05) 27px,rgba(26,18,6,0.05) 28px);
+  background-position:0 50px;
+}
+.margin-note {
+  position:absolute;left:8px;top:50%;transform:translateY(-50%) rotate(180deg);
+  font-family:'Caveat',cursive;font-size:11.5px;color:var(--muted);
+  writing-mode:vertical-rl;line-height:1.5;opacity:0;transition:opacity .8s;white-space:pre-line;
+}
+.margin-note.show { opacity:0.65; }
+
+.intro-name { font-family:'EB Garamond',serif;font-size:38px;font-weight:400;color:var(--ink);letter-spacing:.04em;line-height:1.05;margin-bottom:6px;opacity:0;animation:fadeUp .8s ease 1.3s forwards; }
+.intro-role { font-family:'Josefin Sans',sans-serif;font-size:8.5px;font-weight:200;letter-spacing:.32em;text-transform:uppercase;color:var(--ink3);margin-bottom:24px;opacity:0;animation:fadeUp .7s ease 1.6s forwards; }
+.intro-tagline { font-family:'EB Garamond',serif;font-style:italic;font-size:16px;color:var(--ink2);line-height:1.65;margin-bottom:24px;opacity:0;animation:fadeUp .7s ease 1.8s forwards; }
+
+.stats-row { display:flex;gap:14px;margin-bottom:22px;opacity:0;animation:fadeUp .6s ease 2.0s forwards; }
+.stat { display:flex;flex-direction:column;gap:3px; }
+.stat-n { font-family:'EB Garamond',serif;font-size:24px;color:var(--ink);line-height:1; }
+.stat-l { font-family:'Josefin Sans',sans-serif;font-size:7.5px;font-weight:200;letter-spacing:.18em;text-transform:uppercase;color:var(--muted); }
+.sdiv { width:1px;background:var(--line);align-self:stretch;margin:0 2px; }
+
+.legend { display:flex;flex-direction:column;gap:7px;opacity:0;animation:fadeUp .6s ease 2.1s forwards; }
+.leg { display:flex;align-items:center;gap:9px;cursor:pointer;transition:opacity .2s; }
+.leg:hover { opacity:0.7; }
+.leg-swatch { width:10px;height:10px;border-radius:1px;flex-shrink:0; }
+.leg-name { font-family:'Josefin Sans',sans-serif;font-size:8.5px;font-weight:200;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3); }
+.leg-desc { font-family:'EB Garamond',serif;font-style:italic;font-size:11px;color:var(--muted);margin-left:auto; }
+
+/* ══ SCREEN B ══ */
+#screen-b {
+  position:absolute;inset:0;display:grid;grid-template-columns:196px 1fr;
+  opacity:0;transform:translateY(10px);pointer-events:none;
+  transition:opacity .5s ease .08s,transform .5s ease .08s;z-index:9;
+}
+#screen-b.enter { opacity:1;transform:translateY(0);pointer-events:all; }
+
+.mini-col {
+  border-right:1px solid var(--line2);
+  display:flex;flex-direction:column;align-items:center;
+  padding:20px 12px;gap:12px;background:var(--bg);z-index:5;
+}
+#mini-brain { width:160px;height:auto;flex-shrink:0; }
+.mini-region-lbl { font-family:'Josefin Sans',sans-serif;font-size:8px;font-weight:200;letter-spacing:.28em;text-transform:uppercase;color:var(--ink3);text-align:center;padding:7px 0;border-top:1px solid var(--line2);width:100%; }
+.mini-title { font-family:'EB Garamond',serif;font-style:italic;font-size:16px;color:var(--ink);text-align:center;line-height:1.3; }
+
+.ch-nav { display:flex;flex-direction:column;gap:4px;width:100%;margin-top:auto; }
+.ch-pill { font-family:'Josefin Sans',sans-serif;font-size:7.5px;font-weight:200;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:5px 9px;border:1px solid transparent;cursor:pointer;transition:border-color .2s,color .2s;text-align:left;background:none; }
+.ch-pill:hover { border-color:var(--line);color:var(--ink2); }
+.ch-pill.on { border-color:var(--brown);color:var(--brown); }
+.back-btn { font-family:'Josefin Sans',sans-serif;font-size:8px;font-weight:200;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid var(--line);padding:7px 10px;cursor:pointer;transition:border-color .2s,color .2s;width:100%;text-align:center;margin-top:4px; }
+.back-btn:hover { border-color:var(--brown);color:var(--brown); }
+
+.proof-area {
+  display:grid;grid-template-rows:auto 1fr auto;
+  padding:26px 44px 18px 30px;overflow:hidden;position:relative;background:var(--bg);
+}
+.proof-area::before {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(26,18,6,0.05) 27px,rgba(26,18,6,0.05) 28px);
+  background-position:0 58px;
+}
+.proof-header { margin-bottom:16px;position:relative;z-index:1; }
+.p-num { font-family:'Josefin Sans',sans-serif;font-size:8px;font-weight:100;letter-spacing:.35em;text-transform:uppercase;color:var(--muted);margin-bottom:9px; }
+.p-head { font-family:'EB Garamond',serif;font-size:26px;font-style:italic;color:var(--ink);line-height:1.25;margin-bottom:5px; }
+.p-desc { font-family:'Josefin Sans',sans-serif;font-size:8.5px;font-weight:200;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);padding-bottom:13px;border-bottom:1px solid var(--line); }
+
+mark { background:none;color:inherit;position:relative;display:inline;border-radius:2px; }
+mark::after { content:'';position:absolute;inset:-1px -3px;background:var(--hl-y);border-radius:2px;z-index:-1;transform:scaleX(0);transform-origin:left;transition:transform .65s ease .55s; }
+mark.w::after { transform:scaleX(1); }
+mark.g::after { background:var(--hl-g); }
+mark.r::after { background:var(--hl-r); }
+
+.p-cards { display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;position:relative;z-index:1; }
+.p-card { background:rgba(255,252,244,0.5);border:1px solid var(--line);padding:13px 15px;position:relative;opacity:0;transform:translateY(7px);transition:opacity .42s ease,transform .42s ease; }
+.p-card::before { content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:currentColor;opacity:0.4; }
+.p-card.on { opacity:1;transform:translateY(0); }
+.c-title { font-family:'Josefin Sans',sans-serif;font-size:9.5px;font-weight:300;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px; }
+.c-body { font-family:'EB Garamond',serif;font-size:13.5px;color:var(--ink2);line-height:1.55; }
+
+.p-margin { position:absolute;right:6px;top:50%;transform:translateY(-50%);font-family:'Caveat',cursive;font-size:11.5px;color:var(--muted);writing-mode:vertical-rl;line-height:1.5;opacity:0;transition:opacity .9s ease .65s;white-space:pre-line;z-index:1; }
+.p-margin.show { opacity:0.6; }
+
+.p-foot { border-top:1px solid var(--line2);padding-top:11px;font-family:'Caveat',cursive;font-size:14px;color:var(--ink3);line-height:1.6;position:relative;z-index:1; }
+
+#final-line { position:absolute;bottom:54px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s;z-index:50;white-space:nowrap; }
+#final-line.show { opacity:1; }
+.fl-text { font-family:'EB Garamond',serif;font-style:italic;font-size:20px;color:var(--ink);display:block;margin-bottom:4px; }
+.fl-contact { font-family:'Caveat',cursive;font-size:12px;color:var(--muted); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(11px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="stage">
+
+<header class="topbar">
+  <div style="display:flex;align-items:baseline">
+    <span class="top-name">Sugandha Wadhwa</span>
+    <span class="top-role">Counselling Psychologist · Builder · Researcher</span>
+  </div>
+  <span class="top-counter" id="counter">00 / 05</span>
+</header>
+
+<div class="content-area">
+
+<!-- ══ SCREEN A ══ -->
+<div id="screen-a">
+  <div class="brain-col">
+
+    <!--
+      HAND-DRAWN ANATOMICAL BRAIN — lateral (side) view, left hemisphere
+      Carefully constructed with organic bezier curves, sulci folds, gyri bumps
+      Regions: Frontal (Maker/Organiser), Parietal (Analyst), Temporal (Listener), central (Clinician)
+    -->
+    <svg id="brain-svg" viewBox="0 0 480 400" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- ── REGION FILLS (drawn before outline so outline sits on top) ── -->
+
+      <!-- CLINICIAN: central / sensorimotor strip — postcentral + precentral gyrus area -->
+      <path id="r-clin" class="region" onclick="go('clin')"
+        d="M218,82 C228,72 240,68 252,70 C264,72 272,80 274,92
+           C276,104 270,118 262,128 C258,136 252,144 248,154
+           C244,164 242,176 240,188 C238,200 236,212 234,222
+           C230,218 224,212 218,208 C212,204 206,200 202,196
+           C198,192 196,186 196,178 C196,166 200,152 206,140
+           C212,128 216,114 218,100 C218,94 218,88 218,82 Z"/>
+
+      <!-- MAKER: frontal lobe — left/front, prefrontal & motor -->
+      <path id="r-make" class="region" onclick="go('make')"
+        d="M92,148 C88,130 90,110 98,94 C106,78 118,66 132,58
+           C146,50 162,48 176,52 C188,56 196,66 200,80
+           C204,92 202,106 198,118 C194,130 186,140 178,148
+           C168,158 156,164 144,168 C132,172 120,170 110,164
+           C102,158 94,154 92,148 Z"/>
+
+      <!-- ANALYST: parietal lobe — top/back -->
+      <path id="r-anal" class="region" onclick="go('anal')"
+        d="M218,82 C218,68 222,56 232,46 C242,36 256,30 270,30
+           C284,30 298,36 308,46 C318,56 322,70 320,84
+           C318,96 312,106 304,114 C296,122 286,126 276,128
+           C270,130 264,130 258,130 C252,130 246,128 240,126
+           C234,122 228,116 224,110 C220,102 218,92 218,82 Z"/>
+
+      <!-- ORGANISER: prefrontal right side / supplementary motor -->
+      <path id="r-org" class="region" onclick="go('org')"
+        d="M178,52 C190,44 204,40 218,40 C218,52 218,64 218,76
+           C218,82 218,88 218,94 C214,90 208,86 202,84
+           C196,82 190,82 184,84 C178,86 172,90 168,96
+           C164,88 164,78 168,70 C172,62 174,56 178,52 Z"/>
+
+      <!-- LISTENER: temporal lobe — lower side -->
+      <path id="r-list" class="region" onclick="go('list')"
+        d="M92,148 C92,164 96,180 104,194 C112,208 124,218 138,224
+           C150,230 164,230 176,226 C188,222 198,214 204,204
+           C210,194 212,182 210,170 C208,160 204,152 198,146
+           C192,140 184,136 176,134
+           C168,138 158,144 148,148 C138,152 126,152 114,150
+           C104,148 96,148 92,148 Z"/>
+
+      <!-- OUTLINE of whole brain — organic, slightly uneven, hand-inked feel -->
+      <!-- This is a single continuous path tracing the full lateral view -->
+      <path class="brain-out"
+        d="M222,28
+           C234,24 248,22 262,24 C276,26 290,32 302,42
+           C314,52 322,66 326,82 C330,90 332,100 330,112
+           C334,118 338,126 340,136 C342,148 340,162 334,174
+           C340,180 344,190 344,202 C344,216 338,230 328,240
+           C318,250 306,256 294,258 C288,268 278,276 266,280
+           C254,284 240,282 228,276 C222,284 212,290 200,292
+           C188,294 176,290 166,282 C156,290 142,294 128,292
+           C114,290 102,282 94,270 C84,272 74,268 66,260
+           C58,252 54,240 56,228 C50,220 46,210 46,198
+           C46,186 50,174 58,164 C52,156 48,146 48,134
+           C48,120 54,106 64,96 C62,86 64,76 70,66
+           C78,54 90,46 104,42 C112,32 124,24 138,20
+           C152,16 168,18 180,24 C190,18 200,16 212,18
+           C216,20 220,24 222,28 Z"/>
+
+      <!-- ── SULCI — the brain folds, drawn as organic curved lines ── -->
+
+      <!-- Central sulcus — primary fold separating frontal from parietal -->
+      <path class="sulci"
+        d="M218,82 C220,96 220,110 218,124 C216,138 212,152 208,164
+           C205,174 202,184 200,196"/>
+
+      <!-- Lateral sulcus (Sylvian fissure) — major fold running horizontally -->
+      <path class="sulci"
+        d="M92,152 C106,148 122,146 138,146 C154,146 170,148 184,152
+           C196,156 206,162 214,170"/>
+
+      <!-- Superior temporal sulcus -->
+      <path class="sulci-light"
+        d="M96,168 C112,166 128,166 144,168 C158,170 170,174 180,180
+           C188,186 194,194 196,202"/>
+
+      <!-- Intraparietal sulcus -->
+      <path class="sulci"
+        d="M240,60 C244,74 246,90 244,106 C242,118 238,128 234,136"/>
+
+      <!-- Inferior frontal sulcus -->
+      <path class="sulci-light"
+        d="M118,72 C128,68 140,66 152,66 C162,66 172,68 180,74
+           C186,80 188,90 184,98"/>
+
+      <!-- Superior frontal sulcus -->
+      <path class="sulci-light"
+        d="M128,50 C138,46 150,44 162,46 C172,48 180,54 184,64"/>
+
+      <!-- Post-central sulcus -->
+      <path class="sulci-light"
+        d="M250,80 C256,94 258,110 256,126 C254,138 248,150 242,160"/>
+
+      <!-- Cingulate / secondary folds -->
+      <path class="sulci-light"
+        d="M168,100 C172,112 174,124 172,136 C170,146 166,156 162,164"/>
+
+      <!-- Occipital folds -->
+      <path class="sulci"
+        d="M294,120 C300,134 304,150 302,166 C300,180 294,192 286,200"/>
+
+      <path class="sulci-light"
+        d="M308,98 C314,114 316,132 312,148 C308,162 300,174 290,182"/>
+
+      <!-- Temporal gyri details -->
+      <path class="sulci-light"
+        d="M104,198 C116,200 130,202 144,204 C156,204 168,202 178,198"/>
+
+      <!-- Frontal gyrus bumps -->
+      <path class="sulci-light"
+        d="M100,118 C108,114 118,112 128,112 C138,112 148,116 154,122"/>
+
+      <!-- ── HATCHING for depth shading ── -->
+      <!-- Lower temporal shading -->
+      <line class="hatch" x1="98" y1="178" x2="108" y2="188"/>
+      <line class="hatch" x1="104" y1="182" x2="114" y2="192"/>
+      <line class="hatch" x1="110" y1="184" x2="120" y2="194"/>
+      <line class="hatch" x1="116" y1="186" x2="126" y2="196"/>
+      <line class="hatch" x1="122" y1="188" x2="132" y2="198"/>
+
+      <!-- Occipital shading -->
+      <line class="hatch" x1="298" y1="190" x2="310" y2="200"/>
+      <line class="hatch" x1="304" y1="194" x2="316" y2="202"/>
+      <line class="hatch" x1="310" y1="196" x2="320" y2="204"/>
+      <line class="hatch" x1="316" y1="196" x2="326" y2="202"/>
+      <line class="hatch" x1="322" y1="194" x2="330" y2="198"/>
+
+      <!-- Frontal pole shading -->
+      <line class="hatch" x1="56" y1="158" x2="66" y2="148"/>
+      <line class="hatch" x1="60" y1="164" x2="70" y2="154"/>
+      <line class="hatch" x1="64" y1="170" x2="74" y2="160"/>
+
+      <!-- ── CEREBELLUM (simplified, back-bottom) ── -->
+      <path class="ink" style="stroke-width:1;opacity:0.7"
+        d="M248,290 C254,282 264,278 276,278 C288,278 300,282 308,290
+           C316,298 316,310 308,318 C300,324 288,326 276,324
+           C264,322 254,316 250,308 C246,302 246,296 248,290 Z"/>
+      <!-- cerebellum folds -->
+      <path class="sulci-light" style="opacity:0.4"
+        d="M254,292 C264,290 276,290 286,292 C294,294 302,298 306,304"/>
+      <path class="sulci-light" style="opacity:0.3"
+        d="M252,300 C262,298 274,298 284,300 C292,302 300,306 304,312"/>
+      <path class="sulci-light" style="opacity:0.3"
+        d="M256,308 C264,306 274,306 284,308 C290,310 298,314 302,318"/>
+
+      <!-- Brainstem -->
+      <path class="ink" style="stroke-width:1;opacity:0.65"
+        d="M228,272 C228,280 230,290 232,298 C234,306 238,312 244,316
+           C248,318 252,318 256,316 C260,312 262,306 262,298
+           C262,290 262,280 260,272 Z"/>
+
+      <!-- ── GYRUS BUMPS on outline (small irregularities showing gyri) ── -->
+      <!-- These are very small bumps along the outer edge suggesting gyri -->
+      <path class="ink" style="stroke-width:0.7;opacity:0.4"
+        d="M110,46 C116,44 124,44 130,46"/>
+      <path class="ink" style="stroke-width:0.7;opacity:0.4"
+        d="M146,30 C152,28 158,28 164,30"/>
+      <path class="ink" style="stroke-width:0.7;opacity:0.4"
+        d="M230,28 C236,26 244,26 250,28"/>
+      <path class="ink" style="stroke-width:0.7;opacity:0.4"
+        d="M290,38 C296,36 304,38 308,44"/>
+
+      <!-- ── PULSE RINGS (per region centre) ── -->
+      <circle id="pr-clin" class="pulse-ring" cx="230" cy="148" r="6" stroke="rgba(139,74,18,0.55)"/>
+      <circle id="pr-make" class="pulse-ring" cx="148" cy="118" r="6" stroke="rgba(46,94,56,0.55)"/>
+      <circle id="pr-anal" class="pulse-ring" cx="272" cy="80"  r="6" stroke="rgba(30,63,106,0.55)"/>
+      <circle id="pr-org"  class="pulse-ring" cx="196" cy="64"  r="6" stroke="rgba(106,56,8,0.55)"/>
+      <circle id="pr-list" class="pulse-ring" cx="148" cy="188" r="6" stroke="rgba(110,46,40,0.55)"/>
+
+      <!-- ── ANNOTATION LABELS with pin lines ── -->
+      <!-- Clinician -->
+      <line class="pin-line" x1="232" y1="148" x2="375" y2="125"/>
+      <circle class="pin-dot" cx="232" cy="148" r="2.5"/>
+      <text class="pin-label" id="lb-clin" x="378" y="122" font-size="8">CLINICIAN</text>
+      <text font-family="EB Garamond, serif" font-style="italic" font-size="10" fill="#4a3318" opacity="0.55" x="378" y="133">sensorimotor / limbic</text>
+
+      <!-- Maker -->
+      <line class="pin-line" x1="148" y1="120" x2="42" y2="90"/>
+      <circle class="pin-dot" cx="148" cy="120" r="2.5"/>
+      <text class="pin-label" id="lb-make" x="8" y="87" font-size="8">MAKER</text>
+      <text font-family="EB Garamond, serif" font-style="italic" font-size="10" fill="#4a3318" opacity="0.55" x="8" y="98">frontal lobe</text>
+
+      <!-- Analyst -->
+      <line class="pin-line" x1="272" y1="78" x2="375" y2="48"/>
+      <circle class="pin-dot" cx="272" cy="78" r="2.5"/>
+      <text class="pin-label" id="lb-anal" x="378" y="45" font-size="8">ANALYST</text>
+      <text font-family="EB Garamond, serif" font-style="italic" font-size="10" fill="#4a3318" opacity="0.55" x="378" y="56">parietal lobe</text>
+
+      <!-- Organiser -->
+      <line class="pin-line" x1="196" y1="66" x2="155" y2="38"/>
+      <circle class="pin-dot" cx="196" cy="66" r="2.5"/>
+      <text class="pin-label" id="lb-org" x="110" y="34" font-size="8">ORGANISER</text>
+      <text font-family="EB Garamond, serif" font-style="italic" font-size="10" fill="#4a3318" opacity="0.55" x="110" y="45">prefrontal</text>
+
+      <!-- Listener -->
+      <line class="pin-line" x1="150" y1="188" x2="42" y2="218"/>
+      <circle class="pin-dot" cx="150" cy="188" r="2.5"/>
+      <text class="pin-label" id="lb-list" x="8" y="215" font-size="8">LISTENER</text>
+      <text font-family="EB Garamond, serif" font-style="italic" font-size="10" fill="#4a3318" opacity="0.55" x="8" y="226">temporal lobe</text>
+
+      <!-- Small annotation: "lateral view, left hemisphere" -->
+      <text font-family="Caveat, cursive" font-size="10" fill="#6b5030" opacity="0.5"
+        x="340" y="340" text-anchor="middle">lateral view · left hemisphere</text>
+      <line x1="278" y1="337" x2="388" y2="337" stroke="#6b5030" stroke-width="0.5" opacity="0.3"/>
+
+    </svg>
+
+    <div id="final-line">
+      <span class="fl-text">One person. Fully assembled.</span>
+      <span class="fl-contact">sugandhawadhwa13@gmail.com · +91-9837078438</span>
+    </div>
+  </div>
+
+  <!-- Intro col -->
+  <div class="intro-col">
+    <div class="margin-note" id="mg">five years&#10;of becoming</div>
+    <div class="intro-name">Sugandha<br>Wadhwa</div>
+    <div class="intro-role">M.A. Applied Psychology · TISS Mumbai</div>
+    <div class="intro-tagline">"My journey has always had a therapeutic focal point —<br>with multiple side quests."</div>
+
+    <div class="stats-row">
+      <div class="stat"><span class="stat-n">10+</span><span class="stat-l">Sessions</span></div>
+      <div class="sdiv"></div>
+      <div class="stat"><span class="stat-n">6</span><span class="stat-l">Tools Built</span></div>
+      <div class="sdiv"></div>
+      <div class="stat"><span class="stat-n">95k</span><span class="stat-l">Impacted</span></div>
+      <div class="sdiv"></div>
+      <div class="stat"><span class="stat-n">3</span><span class="stat-l">Papers</span></div>
+    </div>
+
+    <div class="legend">
+      <div class="leg" onclick="go('clin')"><div class="leg-swatch" style="background:#8b4a12"></div><span class="leg-name">Clinician</span><span class="leg-desc">the foundation</span></div>
+      <div class="leg" onclick="go('make')"><div class="leg-swatch" style="background:#2e5e38"></div><span class="leg-name">Maker</span><span class="leg-desc">gaps become tools</span></div>
+      <div class="leg" onclick="go('anal')"><div class="leg-swatch" style="background:#1e3f6a"></div><span class="leg-name">Analyst</span><span class="leg-desc">pattern as method</span></div>
+      <div class="leg" onclick="go('org')"><div class="leg-swatch" style="background:#6a3808"></div><span class="leg-name">Organiser</span><span class="leg-desc">systems for humans</span></div>
+      <div class="leg" onclick="go('list')"><div class="leg-swatch" style="background:#6e2e28"></div><span class="leg-name">Listener</span><span class="leg-desc">always first</span></div>
+    </div>
+  </div>
+</div><!-- /screen-a -->
+
+<!-- ══ SCREEN B ══ -->
+<div id="screen-b">
+  <div class="mini-col">
+    <!-- Mini brain — same SVG, no animations, smaller -->
+    <svg id="mini-brain" viewBox="0 0 480 400" xmlns="http://www.w3.org/2000/svg">
+      <path id="mr-clin" class="region" d="M218,82 C228,72 240,68 252,70 C264,72 272,80 274,92 C276,104 270,118 262,128 C258,136 252,144 248,154 C244,164 242,176 240,188 C238,200 236,212 234,222 C230,218 224,212 218,208 C212,204 206,200 202,196 C198,192 196,186 196,178 C196,166 200,152 206,140 C212,128 216,114 218,100 C218,94 218,88 218,82 Z"/>
+      <path id="mr-make" class="region" d="M92,148 C88,130 90,110 98,94 C106,78 118,66 132,58 C146,50 162,48 176,52 C188,56 196,66 200,80 C204,92 202,106 198,118 C194,130 186,140 178,148 C168,158 156,164 144,168 C132,172 120,170 110,164 C102,158 94,154 92,148 Z"/>
+      <path id="mr-anal" class="region" d="M218,82 C218,68 222,56 232,46 C242,36 256,30 270,30 C284,30 298,36 308,46 C318,56 322,70 320,84 C318,96 312,106 304,114 C296,122 286,126 276,128 C270,130 264,130 258,130 C252,130 246,128 240,126 C234,122 228,116 224,110 C220,102 218,92 218,82 Z"/>
+      <path id="mr-org"  class="region" d="M178,52 C190,44 204,40 218,40 C218,52 218,64 218,76 C218,82 218,88 218,94 C214,90 208,86 202,84 C196,82 190,82 184,84 C178,86 172,90 168,96 C164,88 164,78 168,70 C172,62 174,56 178,52 Z"/>
+      <path id="mr-list" class="region" d="M92,148 C92,164 96,180 104,194 C112,208 124,218 138,224 C150,230 164,230 176,226 C188,222 198,214 204,204 C210,194 212,182 210,170 C208,160 204,152 198,146 C192,140 184,136 176,134 C168,138 158,144 148,148 C138,152 126,152 114,150 C104,148 96,148 92,148 Z"/>
+      <path fill="none" stroke="#2a1a08" stroke-width="1.4" stroke-linecap="round"
+        d="M222,28 C234,24 248,22 262,24 C276,26 290,32 302,42 C314,52 322,66 326,82 C330,90 332,100 330,112 C334,118 338,126 340,136 C342,148 340,162 334,174 C340,180 344,190 344,202 C344,216 338,230 328,240 C318,250 306,256 294,258 C288,268 278,276 266,280 C254,284 240,282 228,276 C222,284 212,290 200,292 C188,294 176,290 166,282 C156,290 142,294 128,292 C114,290 102,282 94,270 C84,272 74,268 66,260 C58,252 54,240 56,228 C50,220 46,210 46,198 C46,186 50,174 58,164 C52,156 48,146 48,134 C48,120 54,106 64,96 C62,86 64,76 70,66 C78,54 90,46 104,42 C112,32 124,24 138,20 C152,16 168,18 180,24 C190,18 200,16 212,18 C216,20 220,24 222,28 Z"/>
+      <path fill="none" stroke="#2a1a08" stroke-width="0.7" stroke-linecap="round" opacity="0.45"
+        d="M218,82 C220,96 220,110 218,124 C216,138 212,152 208,164 C205,174 202,184 200,196"/>
+      <path fill="none" stroke="#2a1a08" stroke-width="0.7" stroke-linecap="round" opacity="0.4"
+        d="M92,152 C106,148 122,146 138,146 C154,146 170,148 184,152 C196,156 206,162 214,170"/>
+      <path fill="none" stroke="#2a1a08" stroke-width="0.55" stroke-linecap="round" opacity="0.28"
+        d="M240,60 C244,74 246,90 244,106 C242,118 238,128 234,136"/>
+    </svg>
+
+    <div class="mini-region-lbl" id="mini-lbl">—</div>
+    <div class="mini-title" id="mini-title"></div>
+
+    <div class="ch-nav" id="ch-nav">
+      <button class="ch-pill" data-key="clin" onclick="go('clin')">01 · Clinician</button>
+      <button class="ch-pill" data-key="make" onclick="go('make')">02 · Maker</button>
+      <button class="ch-pill" data-key="anal" onclick="go('anal')">03 · Analyst</button>
+      <button class="ch-pill" data-key="org"  onclick="go('org')">04 · Organiser</button>
+      <button class="ch-pill" data-key="list" onclick="go('list')">05 · Listener</button>
+      <button class="ch-pill" data-key="vals" onclick="go('vals')">✦ Values</button>
+      <button class="ch-pill" data-key="next" onclick="go('next')">✦ Building Next</button>
+      <button class="ch-pill" data-key="q"    onclick="go('q')">✦ A Question</button>
+      <button class="ch-pill" data-key="hum"  onclick="go('hum')">✦ The Human</button>
+    </div>
+    <button class="back-btn" onclick="goBack()">← back to brain</button>
+  </div>
+
+  <div class="proof-area">
+    <div class="proof-header">
+      <div class="p-num" id="p-num"></div>
+      <div class="p-head" id="p-head"></div>
+      <div class="p-desc" id="p-desc"></div>
+    </div>
+    <div class="p-cards" id="p-cards"></div>
+    <div class="p-foot" id="p-foot"></div>
+    <div class="p-margin" id="p-margin"></div>
+  </div>
+</div>
+
+</div><!-- /content-area -->
+
+<footer class="bottombar">
+  <span class="dm" id="d0">◆</span>
+  <span class="dm" id="d1">◇</span>
+  <span class="dm" id="d2">◇</span>
+  <span class="dm" id="d3">◇</span>
+  <span class="dm" id="d4">◇</span>
+  <span class="dm" id="d5">◇</span>
+  <span class="sb-hint">click region or legend · spacebar to advance · ← back</span>
+</footer>
+
+</div>
+
+<script>
+const CHAPTERS = {
+  clin:{ order:1,label:'Clinician',title:'Where the work begins and ends.',num:'01 — Clinician',head:'Where the work <mark class="">begins</mark> and ends.',desc:'The foundation. The non-negotiable.',margin:'this is the\nnon-negotiable',foot:'10+ sessions is not a volume metric. It is a posture.',
+    cards:[
+      {color:'#8b4a12',title:'Education',body:'TISS Mumbai · M.A. Applied Psychology (Clinical & Counselling) · 7.8 CGPA\nB.A. Hons Psychology · LSR Delhi · 8.27 CGPA'},
+      {color:'#8b4a12',title:'Hospital Fieldwork',body:'Nair Hospital, BARC Hospital, M-Ward Community · 10+ individual sessions · full battery: WAIS, BGT, NEO-PI-R, CARS, Conners'},
+      {color:'#8b4a12',title:'Therapeutic Frameworks',body:'CBT · Schema Therapy · ACT · Narrative · EFT · Expressive-Art · risk screening · suicidality assessment · safety planning'},
+      {color:'#8b4a12',title:'Clinical Documentation',body:'Biopsychosocial formulations · intake notes · session records · MSE · confidentiality maintained across all presentations'},
+    ]},
+  make:{ order:2,label:'Maker',title:'Gaps become things I build.',num:'02 — Maker',head:'Gaps in the field become <mark class="g">things I build.</mark>',desc:'The builder never forgets the patient.',margin:'the builder\nnever forgets\nthe patient',foot:'Every tool I built was a clinical problem first.',
+    cards:[
+      {color:'#2e5e38',title:'The Holist',body:'Clinical notetaking dashboard · MSE · biopsychosocial formulation · differential diagnostics · tagged reflective notes in one workflow'},
+      {color:'#2e5e38',title:'The Buffer',body:'Between-session client tool · voice notes → structured therapist-ready reports · grounded in CBT thought-monitoring principles'},
+      {color:'#2e5e38',title:'Anti-Therapy Practice',body:'"Not against. Beyond." · Independent practice · collaborative, solution-oriented, post-traditional therapeutic model'},
+      {color:'#2e5e38',title:'4 More Tools',body:'Glimmer Archive (ACT/Pos. Psych.) · Case Conceptualizer · Healing Atlas (global traditions) · JPMR Regional Language Translation'},
+    ]},
+  anal:{ order:3,label:'Analyst',title:'Pattern recognition as a clinical skill.',num:'03 — Analyst',head:'<mark class="g">Pattern recognition</mark> as a clinical skill.',desc:'Research and practice ask the same question.',margin:'patterns are\nalso a form\nof empathy',foot:'I ask it in two languages — research and practice.',
+    cards:[
+      {color:'#1e3f6a',title:'Smoke Signals',body:'Best Paper Presentation · Behavioral Confluence 2026 · Christ University Bangalore · smoking patterns & intervention preferences in Indian emerging adults'},
+      {color:'#1e3f6a',title:'AI & Autonomy',body:'100+ participants · SPSS · impact of recommended AI systems on individual choice and self-determination'},
+      {color:'#1e3f6a',title:'Spirituality & Coping',body:'Perceptions of spirituality & organised religion · effects on coping with loss among young adults · thematic analysis'},
+      {color:'#1e3f6a',title:'Non-WEIRD Framework',body:'Healing Atlas · pluralistic clinical reference · India, China, Tibet, S. America, Africa · beyond WEIRD-centric research'},
+    ]},
+  org:{ order:4,label:'Organiser',title:'Systems thinking for human problems.',num:'04 — Organiser',head:'Systems thinking applied to <mark class="r">human problems.</mark>',desc:'Led because no one else was going to.',margin:'led because\nno one else\nwas going to',foot:'I don\'t just work in systems. I tend to build them.',
+    cards:[
+      {color:'#6a3808',title:'Enactus LSR — Exec. Director',body:'Led 40+ members across 3 projects · ₹4,00,000 revenue · Top 19 of 100+ nationally · ₹55,000 secured · revitalised team via skill workshops'},
+      {color:'#6a3808',title:'Manntranaa — Founder',body:'Psychology dialogue lab · research cohorts with 14 students · substance use · gender dysphoria · climate anxiety · desensitization in conflict zones'},
+      {color:'#6a3808',title:'Project Ruhani',body:'Social-emotional learning with EKAF · 95,000 individuals impacted across India and Nepal'},
+      {color:'#6a3808',title:'Ripen Labs',body:'Best Hustler ×3 consecutive months · 110k+ impressions in 2 months · promoted to mentor 7+ entrepreneurial projects · ₹30,000 awarded'},
+    ]},
+  list:{ order:5,label:'Listener',title:'The one always there first.',num:'05 — Listener',head:'The one that was <mark class="">always there first.</mark>',desc:'First skill. Still the most important.',margin:'first skill.\nstill the most\nimportant.',foot:'Before every tool, every paper, every team — there was always someone I was listening to.',
+    cards:[
+      {color:'#6e2e28',title:'Peer Supporter — LSR',body:'Selected from 20+ applicants · trained by Dr. Longchar & Dr. Dhawan · supported 8+ peers in emotional distress'},
+      {color:'#6e2e28',title:'Crisis & Safety',body:'Crisis response · suicidality screening · collaborative safety planning under supervision in high-volume hospital settings'},
+      {color:'#6e2e28',title:'Corporate Workshop',body:'50+ professionals · with Dr. Advait Dikshit · Salaam Bombay Foundation · neurodevelopmental, behavioural & emotional concerns'},
+      {color:'#6e2e28',title:'Fortis Healthcare',body:'Pro Social Peer Moderator Programme · Gender Sensitivity & Risk Behaviour Management certification'},
+    ]},
+  vals:{ order:6,label:'Values',title:'What I believe about this work.',num:'06 — Values & Philosophy',head:'What I believe about <mark class="g">this work.</mark>',desc:'The operating principles beneath everything.',margin:'the why\nbehind\nthe what',foot:'Technique without philosophy is just procedure.',
+    cards:[
+      {color:'#2e5e38',title:'Non-WEIRD First',body:'Psychology should travel across cultures. Every tool I build is tested: does this work outside a Western, educated, industrialised context?'},
+      {color:'#2e5e38',title:'Process Over Protocol',body:'Manuals are starting points, not scripts. The client in the room matters more than the protocol. I hold both.'},
+      {color:'#2e5e38',title:'The Feeler Stays On',body:'Clinical depth and go-getter energy are not opposites. The builder instinct exists in service of the therapeutic core — not the other way around.'},
+      {color:'#2e5e38',title:'Build What\'s Missing',body:'If I can see a gap clearly, I feel responsible to do something about it. That\'s where all 6 tools came from.'},
+    ]},
+  next:{ order:7,label:'Building Next',title:'The work already in progress.',num:'07 — What I\'m Building Next',head:'The work I\'m <mark class="g">already doing</mark> on the horizon.',desc:'Not aspirations. Active in-progress work.',margin:'the gap is\nalways\nvisible',foot:'I don\'t wait to be assigned the interesting problem.',
+    cards:[
+      {color:'#1e3f6a',title:'Anti-Therapy — Full Launch',body:'Complete independent practice infrastructure: client onboarding, session protocol, between-session tools, full brand ecosystem'},
+      {color:'#1e3f6a',title:'The Holist — v2',body:'Evolving toward a full practitioner workspace — supervision-ready, ethically scaffolded, culturally adaptable'},
+      {color:'#1e3f6a',title:'Behavioral Science Applied',body:'Applying Indian-context behavioral science (Biju Dominic\'s subconscious design, Prakash Sharma\'s Context Architecture) to clinical tool design'},
+      {color:'#1e3f6a',title:'Research Publication',body:'Psychometric scale development — predisposition measure for Indian context. EFA/CFA/SEM pathway with supervisor Dr. Alice Shobana Yesudian, TISS'},
+    ]},
+  q:{ order:8,label:'A Question',title:'The part that goes both ways.',num:'08 — A Question for You',head:'What problem are you <mark class="r">trying to solve</mark> that you haven\'t been able to?',desc:'The part of the introduction that goes both ways.',margin:'curiosity\nis also a\nclinical skill',foot:'I ask because the answer usually tells me more than the job description.',
+    cards:[
+      {color:'#6e2e28',title:'What I\'m Curious About',body:'Where does clinical translation break down? Where does the science not reach the person who needs it? That\'s the gap I want to understand.'},
+      {color:'#6e2e28',title:'What I Bring',body:'I have sat with clients, built tools, run teams, and read the research. I can hold all four perspectives in one conversation.'},
+      {color:'#6e2e28',title:'What I\'m Not',body:'I am not a practitioner who only practices, a builder who has lost clinical sensitivity, or a researcher disconnected from the room.'},
+      {color:'#6e2e28',title:'What I\'m Looking For',body:'A context where the therapeutic focal point is taken seriously — and the side quests are seen as a feature, not a concern.'},
+    ]},
+  hum:{ order:9,label:'The Human',title:'The person behind the practitioner.',num:'09 — Outside the Clinic',head:'The person <mark class="">behind the practitioner.</mark>',desc:'Because the whole person shows up to work.',margin:'the human\nbehind the\npractitioner',foot:'Everything I do outside the clinic eventually finds its way back into it.',
+    cards:[
+      {color:'#8b4a12',title:'Voice-Note Thinker',body:'I think out loud before I write. Ideas emerge in fragments during walks, before sleep, between sessions. Voice-note → structure is how my brain works.'},
+      {color:'#8b4a12',title:'Cross-Cultural Obsession',body:'Healing Atlas came from a genuine obsession with how different cultures metabolise pain. I read about Ho\'oponopono and Tonglen the way others read fiction.'},
+      {color:'#8b4a12',title:'Current Learning Stack',body:'Indian behavioral science (non-WEIRD), multi-agent AI orchestration, somatic approaches to regulation, history of institutional psychiatry in India.'},
+      {color:'#8b4a12',title:'Accountability as Practice',body:'Founder accountability internship at Grow100X wasn\'t accidental — I believe in structured reflection as a discipline. I practice what I preach.'},
+    ]},
+};
+
+const ORDER = ['clin','make','anal','org','list'];
+const ALL = ['clin','make','anal','org','list'];
+let cur = null, seen = new Set(), orderIdx = -1, mode = 'a';
+
+function setRegion(key, el, prefix) {
+  if (!el) return;
+  if (key && el.id === prefix+key) {
+    el.className = 'region act-' + key;
+  } else if (seen.has(el.id.replace(prefix,''))) {
+    el.className = 'region dim';
+  } else {
+    el.className = 'region';
+  }
+}
+
+function highlight(key) {
+  ALL.forEach(k => {
+    setRegion(key, document.getElementById('r-'+k), 'r-');
+    setRegion(key, document.getElementById('mr-'+k), 'mr-');
+    const pr = document.getElementById('pr-'+k);
+    if (pr) pr.classList.toggle('on', k===key);
+    const lb = document.getElementById('lb-'+k);
+    if (lb) lb.classList.toggle('bright', k===key);
+  });
+}
+
+function highlightAll() {
+  ALL.forEach(k => {
+    const r = document.getElementById('r-'+k);
+    const mr = document.getElementById('mr-'+k);
+    if (r) r.className = 'region act-'+k;
+    if (mr) mr.className = 'region act-'+k;
+    const pr = document.getElementById('pr-'+k);
+    if (pr) pr.classList.add('on');
+  });
+}
+
+function renderProof(key) {
+  const d = CHAPTERS[key];
+  ['p-num','p-head','p-desc','p-foot'].forEach(id => {
+    const el = document.getElementById(id);
+    el.style.cssText = 'transition:none;opacity:0;transform:translateY(7px)';
+    setTimeout(() => { el.style.cssText = 'transition:opacity .4s ease,transform .4s ease;opacity:1;transform:translateY(0)'; }, 60);
+  });
+  document.getElementById('p-num').textContent = d.num;
+  document.getElementById('p-head').innerHTML = d.head;
+  document.getElementById('p-desc').textContent = d.desc;
+  document.getElementById('p-foot').textContent = d.foot;
+  document.getElementById('mini-lbl').textContent = d.label;
+  document.getElementById('mini-title').textContent = d.title;
+  setTimeout(() => {
+    const hl = document.getElementById('p-head').querySelector('mark');
+    if (hl) hl.classList.add('w');
+  }, 580);
+
+  const el = document.getElementById('p-cards');
+  el.innerHTML = '';
+  d.cards.forEach((c,i) => {
+    const div = document.createElement('div');
+    div.className = 'p-card';
+    div.style.color = c.color;
+    div.innerHTML = `<div class="c-title">${c.title}</div><div class="c-body">${c.body.replace(/\n/g,'<br>')}</div>`;
+    el.appendChild(div);
+    setTimeout(() => div.classList.add('on'), 310+i*140);
+  });
+
+  const pm = document.getElementById('p-margin');
+  pm.textContent = d.margin;
+  pm.classList.remove('show');
+  setTimeout(() => pm.classList.add('show'), 620);
+}
+
+function go(key) {
+  const d = CHAPTERS[key];
+  if (!d) return;
+  cur = key;
+
+  if (ORDER.includes(key)) {
+    seen.add(key);
+    orderIdx = ORDER.indexOf(key);
+    for (let i=0;i<6;i++) {
+      const di = document.getElementById('d'+i);
+      di.textContent = i<=orderIdx ? '◆' : '◇';
+      di.classList.toggle('fill', i<=orderIdx);
+    }
+    document.getElementById('counter').textContent = '0'+(orderIdx+1)+' / 05';
+  }
+
+  highlight(key);
+
+  document.querySelectorAll('.ch-pill').forEach(p => p.classList.toggle('on', p.dataset.key===key));
+  renderProof(key);
+
+  if (mode==='a') {
+    document.getElementById('screen-a').classList.add('exit');
+    setTimeout(() => document.getElementById('screen-b').classList.add('enter'), 90);
+    mode = 'b';
+  }
+
+  if (key==='list') {
+    setTimeout(highlightAll, 900);
+    setTimeout(() => document.getElementById('final-line').classList.add('show'), 1800);
+  }
+}
+
+function goBack() {
+  document.getElementById('screen-b').classList.remove('enter');
+  setTimeout(() => document.getElementById('screen-a').classList.remove('exit'), 90);
+  mode = 'a';
+  document.getElementById('final-line').classList.remove('show');
+  if (cur) document.getElementById('mg').textContent = CHAPTERS[cur]?.margin || 'five years\nof becoming';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.code==='Space'||e.code==='ArrowRight') {
+    e.preventDefault();
+    if (mode==='a') { if (orderIdx+1<ORDER.length) go(ORDER[orderIdx+1]); }
+    else if (ORDER.includes(cur)) { const ni=ORDER.indexOf(cur)+1; if(ni<ORDER.length) go(ORDER[ni]); }
+  }
+  if (e.code==='ArrowLeft') {
+    e.preventDefault();
+    if (mode==='b') {
+      if (ORDER.includes(cur)) { const pi=ORDER.indexOf(cur)-1; if(pi>=0) go(ORDER[pi]); else goBack(); }
+      else goBack();
+    }
+  }
+  if (e.code==='Escape' && mode==='b') goBack();
+});
+
+setTimeout(() => document.getElementById('mg').classList.add('show'), 1800);
+</script>
+</body>
+</html>
